@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Know Better Coffee – Job Application</title>
+  <style>
+    :root {
+      --primary: #2c2c2c;
+      --accent: #6b4f3a;
+      --accent-light: #c9a882;
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --border: #e0ddd9;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --success: #3a7d44;
+      --error: #c0392b;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 24px 32px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.03em; }
+    header p  { margin-top: 6px; font-size: 0.92rem; color: #ccc; }
+
+    /* ── Progress bar ── */
+    #progress-bar-wrap {
+      background: var(--border);
+      height: 5px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #progress-bar {
+      height: 100%;
+      background: var(--accent-light);
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+
+    /* ── Step labels ── */
+    #step-nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 18px 16px 0;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .step-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      cursor: default;
+      transition: all 0.2s;
+    }
+    .step-label.active   { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .step-label.done     { background: var(--accent-light); color: var(--primary); border-color: var(--accent-light); }
+
+    /* ── Form container ── */
+    main {
+      max-width: 720px;
+      margin: 28px auto 60px;
+      padding: 0 16px;
+    }
+
+    .step { display: none; }
+    .step.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .step-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .step-subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* ── Fieldsets / Labels ── */
+    .field {
+      margin-bottom: 18px;
+    }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    label .req { color: var(--error); margin-left: 2px; }
+    label .opt { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(107,79,58,0.12);
+    }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ── Checkboxes ── */
+    .check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item input[type="checkbox"] {
+      width: 17px; height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ── Radio ── */
+    .radio-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .radio-item { display: flex; align-items: center; gap: 7px; font-size: 0.88rem; cursor: pointer; }
+    .radio-item input[type="radio"] {
+      width: 17px; height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ── Repeat blocks (employment / references) ── */
+    .repeat-block {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .repeat-block .block-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+    .btn-remove {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-remove:hover { background: #fee; color: var(--error); }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1px dashed var(--accent-light);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s;
+    }
+    .btn-add:hover { background: rgba(107,79,58,0.06); }
+
+    /* ── Navigation ── */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      gap: 12px;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-secondary {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+    .btn-secondary:hover { background: var(--bg); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #5a3e2b; }
+    .btn-primary:disabled { background: #bbb; cursor: not-allowed; }
+
+    /* ── Review summary ── */
+    #review-section dl { line-height: 1.8; }
+    #review-section dt { font-weight: 600; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 12px; }
+    #review-section dd { font-size: 0.92rem; }
+
+    /* ── Success screen ── */
+    #success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    #success-screen .icon { font-size: 3.5rem; }
+    #success-screen h2 { margin-top: 16px; font-size: 1.4rem; color: var(--success); }
+    #success-screen p { margin-top: 12px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Error message ── */
+    .error-msg {
+      display: none;
+      color: var(--error);
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+    input.invalid, select.invalid, textarea.invalid {
+      border-color: var(--error);
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Know Better Coffee</h1>
+  <p>Employment Application &mdash; Thank you for your interest in joining our team!</p>
+</header>
+
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<div id="step-nav">
+  <span class="step-label active" data-step="0">Personal Info</span>
+  <span class="step-label" data-step="1">Employment History</span>
+  <span class="step-label" data-step="2">Coffee Experience</span>
+  <span class="step-label" data-step="3">Availability</span>
+  <span class="step-label" data-step="4">References</span>
+  <span class="step-label" data-step="5">Review &amp; Submit</span>
+</div>
+
+<main>
+
+  <!-- ═══════════ STEP 0 — Personal Info ═══════════ -->
+  <div class="step active" id="step-0">
+    <h2 class="step-title">Personal Information</h2>
+    <p class="step-subtitle">Tell us a little about yourself.</p>
+
+    <div class="card">
+      <div class="row-2">
+        <div class="field">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" id="firstName" placeholder="Jane" />
+        </div>
+        <div class="field">
+          <label>Last Name <span class="req">*</span></label>
+          <input type="text" id="lastName" placeholder="Smith" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="jane@example.com" />
+        </div>
+        <div class="field">
+          <label>Phone Number <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="(555) 000-0000" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Street Address <span class="opt">(optional)</span></label>
+        <input type="text" id="address" placeholder="123 Main St, City, State, ZIP" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="block-title" style="font-size:0.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px;">Social Media <span style="font-weight:400;text-transform:none;font-size:0.78rem;">(optional — share any that apply)</span></div>
+      <div class="row-2">
+        <div class="field">
+          <label>Instagram</label>
+          <input type="text" id="instagram" placeholder="@username" />
+        </div>
+        <div class="field">
+          <label>LinkedIn</label>
+          <input type="url" id="linkedin" placeholder="linkedin.com/in/…" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Facebook</label>
+          <input type="text" id="facebook" placeholder="facebook.com/…" />
+        </div>
+        <div class="field">
+          <label>TikTok / Other</label>
+          <input type="text" id="tiktok" placeholder="@username or URL" />
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <span></span>
+      <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ STEP 1 — Employment History ═══════════ -->
+  <div class="step" id="step-1">
+    <h2 class="step-title">Previous Employment</h2>
+    <p class="step-subtitle">List your last 1–3 positions. Most recent first.</p>
+
+    <div id="employment-list"></div>
+    <button class="btn-add" onclick="addEmployer()">&#43; Add Another Position</button>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep()">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ STEP 2 — Coffee Experience ═══════════ -->
+  <div class="step" id="step-2">
+    <h2 class="step-title">Coffee &amp; Barista Experience</h2>
+    <p class="step-subtitle">Help us understand your background with coffee and customer service.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Do you have prior barista or café experience? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="baristaExp" value="Yes" onchange="toggleBaristaDetails(true)" /> Yes</label>
+          <label class="radio-item"><input type="radio" name="baristaExp" value="No" onchange="toggleBaristaDetails(false)" /> No</label>
+        </div>
+      </div>
+
+      <div id="barista-details" style="display:none;">
+        <div class="row-2">
+          <div class="field">
+            <label>Years of Barista / Café Experience</label>
+            <input type="number" id="baristaYears" placeholder="e.g. 2" min="0" max="40" />
+          </div>
+          <div class="field">
+            <label>Previous Coffee Employer(s)</label>
+            <input type="text" id="prevCoffeeEmployer" placeholder="e.g. Starbucks, local café…" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Espresso machine / equipment you've worked with</label>
+          <input type="text" id="equipmentUsed" placeholder="e.g. La Marzocca, Nuova Simonelli, Breville…" />
+        </div>
+        <div class="field">
+          <label>Drinks / skills you're confident making</label>
+          <textarea id="coffeeSkills" placeholder="e.g. espresso, pour-overs, latte art, cold brew…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Why do you want to work at Know Better Coffee? <span class="req">*</span></label>
+        <textarea id="whyKnowBetter" rows="4" placeholder="Share what draws you to our coffee shop and what you'd bring to the team…"></textarea>
+      </div>
+      <div class="field">
+        <label>Describe your customer service philosophy or a moment you went above and beyond for a customer.</label>
+        <textarea id="customerService" rows="3" placeholder="Feel free to share a specific example…"></textarea>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep()">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ STEP 3 — Availability ═══════════ -->
+  <div class="step" id="step-3">
+    <h2 class="step-title">Availability &amp; Schedule</h2>
+    <p class="step-subtitle">Let us know when you're able to work.</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Days available <span class="req">*</span></label>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" name="days" value="Monday" /> Monday</label>
+          <label class="check-item"><input type="checkbox" name="days" value="Tuesday" /> Tuesday</label>
+          <label class="check-item"><input type="checkbox" name="days" value="Wednesday" /> Wednesday</label>
+          <label class="check-item"><input type="checkbox" name="days" value="Thursday" /> Thursday</label>
+          <label class="check-item"><input type="checkbox" name="days" value="Friday" /> Friday</label>
+          <label class="check-item"><input type="checkbox" name="days" value="Saturday" /> Saturday</label>
+          <label class="check-item"><input type="checkbox" name="days" value="Sunday" /> Sunday</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Hours available <span class="req">*</span></label>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" name="hours" value="Early Morning (4–8am)" /> Early Morning (4–8am)</label>
+          <label class="check-item"><input type="checkbox" name="hours" value="Morning (8am–12pm)" /> Morning (8am–12pm)</label>
+          <label class="check-item"><input type="checkbox" name="hours" value="Afternoon (12–5pm)" /> Afternoon (12–5pm)</label>
+          <label class="check-item"><input type="checkbox" name="hours" value="Evening (5–9pm)" /> Evening (5–9pm)</label>
+          <label class="check-item"><input type="checkbox" name="hours" value="Flexible / Open" /> Flexible / Open</label>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Full-time or Part-time? <span class="req">*</span></label>
+          <select id="ftPt">
+            <option value="">Select…</option>
+            <option>Full-time</option>
+            <option>Part-time</option>
+            <option>Either / Flexible</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Earliest available start date</label>
+          <input type="date" id="startDate" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Are there any days or times you are <em>not</em> available?</label>
+        <textarea id="unavailable" placeholder="e.g. Sundays, school hours, evenings after 7pm…"></textarea>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep()">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ STEP 4 — References ═══════════ -->
+  <div class="step" id="step-4">
+    <h2 class="step-title">References</h2>
+    <p class="step-subtitle">Please provide 2–3 professional or personal references (not family).</p>
+
+    <div id="references-list"></div>
+    <button class="btn-add" onclick="addReference()">&#43; Add Another Reference</button>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="field">
+        <label>How did you hear about Know Better Coffee?</label>
+        <select id="hearAbout">
+          <option value="">Select…</option>
+          <option>Friend / Word of mouth</option>
+          <option>Instagram</option>
+          <option>Facebook</option>
+          <option>Indeed / Job board</option>
+          <option>Google</option>
+          <option>Walk-in / In-store flyer</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Anything else you'd like us to know?</label>
+        <textarea id="additionalInfo" rows="3" placeholder="Additional skills, certifications, questions, or comments…"></textarea>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep()">&larr; Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Review Application &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ STEP 5 — Review ═══════════ -->
+  <div class="step" id="step-5">
+    <h2 class="step-title">Review &amp; Submit</h2>
+    <p class="step-subtitle">Please review your information before submitting.</p>
+
+    <div class="card">
+      <div id="review-section"></div>
+    </div>
+
+    <div class="card" style="background:#fffdf9; border-color:#e8ddd0;">
+      <p style="font-size:0.86rem; color:var(--muted); line-height:1.7;">
+        By submitting this application I certify that all information provided is true and complete to the best of my knowledge. I understand that false information may be grounds for not being hired or for dismissal.
+      </p>
+      <label class="check-item" style="margin-top:12px; font-size:0.9rem; font-weight:600;">
+        <input type="checkbox" id="certify" /> I agree to the above statement
+      </label>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep()">&larr; Back &amp; Edit</button>
+      <button class="btn btn-primary" id="submit-btn" onclick="submitForm()">Submit Application</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SUCCESS ═══════════ -->
+  <div id="success-screen">
+    <div class="icon">☕</div>
+    <h2>Application Submitted!</h2>
+    <p>Thank you for applying to <strong>Know Better Coffee</strong>. We've received your application and will be in touch soon. We appreciate you taking the time!</p>
+  </div>
+
+</main>
+
+<script>
+// ─────────────────────────────────────────
+//  CONFIG — paste your Google Apps Script URL here after deploying
+// ─────────────────────────────────────────
+const APPS_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+
+// ─────────────────────────────────────────
+//  Step management
+// ─────────────────────────────────────────
+let currentStep = 0;
+const TOTAL_STEPS = 6;
+
+function updateProgress() {
+  const pct = ((currentStep) / (TOTAL_STEPS - 1)) * 100;
+  document.getElementById("progress-bar").style.width = pct + "%";
+  document.querySelectorAll(".step-label").forEach((el, i) => {
+    el.classList.toggle("active", i === currentStep);
+    el.classList.toggle("done", i < currentStep);
+  });
+}
+
+function showStep(n) {
+  document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+  const el = document.getElementById("step-" + n);
+  if (el) el.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  updateProgress();
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep === 4) buildReview();
+  currentStep++;
+  showStep(currentStep);
+}
+
+function prevStep() {
+  currentStep--;
+  showStep(currentStep);
+}
+
+// ─────────────────────────────────────────
+//  Validation
+// ─────────────────────────────────────────
+function req(id) {
+  const el = document.getElementById(id);
+  if (!el) return true;
+  const ok = el.value.trim() !== "";
+  el.classList.toggle("invalid", !ok);
+  return ok;
+}
+
+function validateStep(step) {
+  let ok = true;
+  if (step === 0) {
+    ok = req("firstName") & req("lastName") & req("email") & req("phone") && ok;
+    const emailEl = document.getElementById("email");
+    if (emailEl.value && !/\S+@\S+\.\S+/.test(emailEl.value)) {
+      emailEl.classList.add("invalid");
+      ok = false;
+    }
+  }
+  if (step === 2) {
+    const sel = document.querySelector('input[name="baristaExp"]:checked');
+    if (!sel) { alert("Please indicate whether you have barista experience."); return false; }
+    ok = req("whyKnowBetter") && ok;
+  }
+  if (step === 3) {
+    const days = document.querySelectorAll('input[name="days"]:checked');
+    const hrs  = document.querySelectorAll('input[name="hours"]:checked');
+    if (!days.length) { alert("Please select at least one available day."); return false; }
+    if (!hrs.length)  { alert("Please select at least one available time slot."); return false; }
+    ok = req("ftPt") && ok;
+  }
+  if (!ok) {
+    const firstInvalid = document.querySelector(".invalid");
+    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  return !!ok;
+}
+
+// ─────────────────────────────────────────
+//  Employment blocks
+// ─────────────────────────────────────────
+let empCount = 0;
+
+function addEmployer() {
+  empCount++;
+  const div = document.createElement("div");
+  div.className = "repeat-block";
+  div.id = "emp-" + empCount;
+  div.innerHTML = `
+    <div class="block-title">Position ${empCount}</div>
+    ${empCount > 1 ? `<button class="btn-remove" onclick="removeBlock('emp-${empCount}')" title="Remove">&times;</button>` : ""}
+    <div class="row-2">
+      <div class="field"><label>Company / Employer Name</label><input type="text" class="emp-company" placeholder="Company name" /></div>
+      <div class="field"><label>Job Title / Role</label><input type="text" class="emp-title" placeholder="e.g. Barista, Cashier" /></div>
+    </div>
+    <div class="row-3">
+      <div class="field"><label>Start Date</label><input type="date" class="emp-start" /></div>
+      <div class="field"><label>End Date</label><input type="date" class="emp-end" placeholder="Leave blank if current" /></div>
+      <div class="field"><label>Still employed here?</label>
+        <select class="emp-current"><option value="No">No</option><option value="Yes">Yes (current)</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Reason for Leaving</label><input type="text" class="emp-reason" placeholder="e.g. Seeking new opportunity, relocation…" /></div>
+    <div class="field"><label>Key responsibilities / accomplishments</label><textarea class="emp-desc" rows="2" placeholder="Brief summary of what you did…"></textarea></div>
+  `;
+  document.getElementById("employment-list").appendChild(div);
+}
+
+function addReference() {
+  const list = document.getElementById("references-list");
+  const n = list.children.length + 1;
+  const div = document.createElement("div");
+  div.className = "repeat-block";
+  div.id = "ref-" + n;
+  div.innerHTML = `
+    <div class="block-title">Reference ${n}</div>
+    ${n > 1 ? `<button class="btn-remove" onclick="removeBlock('ref-${n}')" title="Remove">&times;</button>` : ""}
+    <div class="row-2">
+      <div class="field"><label>Full Name</label><input type="text" class="ref-name" placeholder="Reference's name" /></div>
+      <div class="field"><label>Relationship to You</label><input type="text" class="ref-rel" placeholder="e.g. Former manager, mentor…" /></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Phone</label><input type="tel" class="ref-phone" placeholder="(555) 000-0000" /></div>
+      <div class="field"><label>Email</label><input type="email" class="ref-email" placeholder="reference@email.com" /></div>
+    </div>
+  `;
+  list.appendChild(div);
+}
+
+function removeBlock(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ─────────────────────────────────────────
+//  Coffee experience toggle
+// ─────────────────────────────────────────
+function toggleBaristaDetails(show) {
+  document.getElementById("barista-details").style.display = show ? "block" : "none";
+}
+
+// ─────────────────────────────────────────
+//  Build review summary
+// ─────────────────────────────────────────
+function getChecked(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(e => e.value).join(", ") || "—";
+}
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value.trim() || "—") : "—";
+}
+function radio(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : "—";
+}
+
+function buildReview() {
+  // Collect employment
+  let empHtml = "";
+  document.querySelectorAll(".repeat-block[id^='emp-']").forEach((b, i) => {
+    const co   = b.querySelector(".emp-company")?.value || "—";
+    const ttl  = b.querySelector(".emp-title")?.value   || "—";
+    const st   = b.querySelector(".emp-start")?.value   || "—";
+    const en   = b.querySelector(".emp-current")?.value === "Yes" ? "Present" : (b.querySelector(".emp-end")?.value || "—");
+    const rsn  = b.querySelector(".emp-reason")?.value  || "—";
+    empHtml += `<dt>Position ${i+1}</dt><dd>${co} &bull; ${ttl} &bull; ${st} – ${en} &bull; Reason: ${rsn}</dd>`;
+  });
+  if (!empHtml) empHtml = "<dd>None entered</dd>";
+
+  // Collect references
+  let refHtml = "";
+  document.querySelectorAll(".repeat-block[id^='ref-']").forEach((b, i) => {
+    const name  = b.querySelector(".ref-name")?.value  || "—";
+    const rel   = b.querySelector(".ref-rel")?.value   || "—";
+    const phone = b.querySelector(".ref-phone")?.value || "—";
+    const email = b.querySelector(".ref-email")?.value || "—";
+    refHtml += `<dt>Reference ${i+1}</dt><dd>${name} (${rel}) &bull; ${phone} &bull; ${email}</dd>`;
+  });
+  if (!refHtml) refHtml = "<dd>None entered</dd>";
+
+  document.getElementById("review-section").innerHTML = `<dl>
+    <dt>Name</dt><dd>${val("firstName")} ${val("lastName")}</dd>
+    <dt>Email</dt><dd>${val("email")}</dd>
+    <dt>Phone</dt><dd>${val("phone")}</dd>
+    <dt>Address</dt><dd>${val("address")}</dd>
+    <dt>Instagram</dt><dd>${val("instagram")}</dd>
+    <dt>LinkedIn</dt><dd>${val("linkedin")}</dd>
+    <dt>Facebook</dt><dd>${val("facebook")}</dd>
+    <dt>TikTok / Other</dt><dd>${val("tiktok")}</dd>
+    ${empHtml}
+    <dt>Barista Experience?</dt><dd>${radio("baristaExp")}</dd>
+    <dt>Years Barista Exp.</dt><dd>${val("baristaYears")}</dd>
+    <dt>Previous Coffee Employer</dt><dd>${val("prevCoffeeEmployer")}</dd>
+    <dt>Equipment Used</dt><dd>${val("equipmentUsed")}</dd>
+    <dt>Coffee Skills</dt><dd>${val("coffeeSkills")}</dd>
+    <dt>Why Know Better Coffee?</dt><dd>${val("whyKnowBetter")}</dd>
+    <dt>Customer Service Example</dt><dd>${val("customerService")}</dd>
+    <dt>Days Available</dt><dd>${getChecked("days")}</dd>
+    <dt>Hours Available</dt><dd>${getChecked("hours")}</dd>
+    <dt>Full/Part-time</dt><dd>${val("ftPt")}</dd>
+    <dt>Start Date</dt><dd>${val("startDate")}</dd>
+    <dt>Unavailable Times</dt><dd>${val("unavailable")}</dd>
+    ${refHtml}
+    <dt>Heard About Us</dt><dd>${val("hearAbout")}</dd>
+    <dt>Additional Info</dt><dd>${val("additionalInfo")}</dd>
+  </dl>`;
+}
+
+// ─────────────────────────────────────────
+//  Collect all data into an object
+// ─────────────────────────────────────────
+function collectData() {
+  const employment = [];
+  document.querySelectorAll(".repeat-block[id^='emp-']").forEach(b => {
+    employment.push({
+      company:  b.querySelector(".emp-company")?.value || "",
+      title:    b.querySelector(".emp-title")?.value   || "",
+      start:    b.querySelector(".emp-start")?.value   || "",
+      end:      b.querySelector(".emp-current")?.value === "Yes" ? "Present" : (b.querySelector(".emp-end")?.value || ""),
+      reason:   b.querySelector(".emp-reason")?.value  || "",
+      desc:     b.querySelector(".emp-desc")?.value    || "",
+    });
+  });
+
+  const references = [];
+  document.querySelectorAll(".repeat-block[id^='ref-']").forEach(b => {
+    references.push({
+      name:  b.querySelector(".ref-name")?.value  || "",
+      rel:   b.querySelector(".ref-rel")?.value   || "",
+      phone: b.querySelector(".ref-phone")?.value || "",
+      email: b.querySelector(".ref-email")?.value || "",
+    });
+  });
+
+  return {
+    firstName:          document.getElementById("firstName")?.value || "",
+    lastName:           document.getElementById("lastName")?.value  || "",
+    email:              document.getElementById("email")?.value     || "",
+    phone:              document.getElementById("phone")?.value     || "",
+    address:            document.getElementById("address")?.value   || "",
+    instagram:          document.getElementById("instagram")?.value || "",
+    linkedin:           document.getElementById("linkedin")?.value  || "",
+    facebook:           document.getElementById("facebook")?.value  || "",
+    tiktok:             document.getElementById("tiktok")?.value    || "",
+    employment:         JSON.stringify(employment),
+    baristaExp:         document.querySelector('input[name="baristaExp"]:checked')?.value || "",
+    baristaYears:       document.getElementById("baristaYears")?.value     || "",
+    prevCoffeeEmployer: document.getElementById("prevCoffeeEmployer")?.value || "",
+    equipmentUsed:      document.getElementById("equipmentUsed")?.value    || "",
+    coffeeSkills:       document.getElementById("coffeeSkills")?.value     || "",
+    whyKnowBetter:      document.getElementById("whyKnowBetter")?.value    || "",
+    customerService:    document.getElementById("customerService")?.value  || "",
+    daysAvailable:      [...document.querySelectorAll('input[name="days"]:checked')].map(e=>e.value).join(", "),
+    hoursAvailable:     [...document.querySelectorAll('input[name="hours"]:checked')].map(e=>e.value).join(", "),
+    ftPt:               document.getElementById("ftPt")?.value    || "",
+    startDate:          document.getElementById("startDate")?.value || "",
+    unavailable:        document.getElementById("unavailable")?.value || "",
+    references:         JSON.stringify(references),
+    hearAbout:          document.getElementById("hearAbout")?.value  || "",
+    additionalInfo:     document.getElementById("additionalInfo")?.value || "",
+    submittedAt:        new Date().toISOString(),
+  };
+}
+
+// ─────────────────────────────────────────
+//  Submit
+// ─────────────────────────────────────────
+async function submitForm() {
+  if (!document.getElementById("certify").checked) {
+    alert("Please check the certification box to confirm your information is accurate.");
+    return;
+  }
+
+  const btn = document.getElementById("submit-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Submitting…';
+
+  const data = collectData();
+
+  // If no Apps Script URL is configured, just show success (for testing)
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE") {
+    console.log("No Apps Script URL set — simulating submission:", data);
+    setTimeout(showSuccess, 800);
+    return;
+  }
+
+  try {
+    const formData = new FormData();
+    for (const [key, val] of Object.entries(data)) formData.append(key, val);
+
+    await fetch(APPS_SCRIPT_URL, { method: "POST", body: formData, mode: "no-cors" });
+    showSuccess();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = "Submit Application";
+    alert("There was an error submitting your application. Please try again or contact us directly.");
+    console.error(err);
+  }
+}
+
+function showSuccess() {
+  document.querySelector("main").style.display = "none";
+  document.getElementById("step-nav").style.display = "none";
+  document.getElementById("success-screen").style.display = "block";
+  document.getElementById("progress-bar").style.width = "100%";
+}
+
+// ─────────────────────────────────────────
+//  Init
+// ─────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+  addEmployer();   // start with 1 employer block
+  addReference();  // start with 1 reference block
+  addReference();  // and a second
+  updateProgress();
+});
+</script>
+</body>
+</html>
