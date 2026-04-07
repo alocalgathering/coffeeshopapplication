@@ -887,7 +887,7 @@ async function submitForm() {
 }
 
 function showSuccess() {
-  document.querySelector("main").style.display = "none";
+  document.querySelectorAll(".step").forEach(el => el.style.display = "none");
   document.getElementById("step-nav").style.display = "none";
   document.getElementById("success-screen").style.display = "block";
   document.getElementById("progress-bar").style.width = "100%";
